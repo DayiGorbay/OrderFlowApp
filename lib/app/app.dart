@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:orderflow_app/features/home/presentation/pages/home.dart';
 
 class OrderFlowApp extends StatelessWidget {
@@ -9,6 +10,17 @@ class OrderFlowApp extends StatelessWidget {
     return MaterialApp(
         title: 'OrderFlow',
         debugShowCheckedModeBanner: false,
+
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+
+        supportedLocales: [
+          Locale('fa'),
+        ],
+
         theme: ThemeData(
             useMaterial3: true,
             colorSchemeSeed: Colors.indigo,
