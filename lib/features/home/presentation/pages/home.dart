@@ -1,9 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:orderflow_app/features/home/models/order_item.dart';
 
-class OrderFlowHome extends StatelessWidget {
+class OrderFlowHome extends StatefulWidget {
   const OrderFlowHome({super.key});
 
-  static const List<String> orders = ['سفارش', 'سفارش', 'سفارش', 'سفارش', 'سفارش', 'سفارش', 'سفارش', 'سفارش',];
+  @override 
+  State<OrderFlowHome> createState() => _OrderFlowHomeState();
+}
+
+class _OrderFlowHomeState extends State<OrderFlowHome> {
+
+  OrderStatus? _selectedStatus;
+
+  final filters = <String, OrderStatus?>{
+    'همه': null,
+    'در انتظار': OrderStatus.pending,
+    'تکمیل‌شده': OrderStatus.completed,
+    'لغوشده': OrderStatus.cancelled,
+  };
+
+  List<OrderItem> get filteredOrders {
+    if (_selectedStatus == null) {
+      return orders;
+    }
+
+    return orders
+        .where((order) => order.status == _selectedStatus)
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,97 +49,122 @@ class OrderFlowHome extends StatelessWidget {
                 child: Wrap(
                   spacing: 8,
                   runSpacing: 10,
-                  children: const [
-                    Chip(label: Text('همه')),
-                    Chip(label: Text('در انتظار')),
-                    Chip(label: Text('تکمیل‌شده')),
-                    Chip(label: Text('لغوشده')),
-                  ],
+                  children: filters.entries.map((entry) {
+                    final status = entry.value;
+
+                    return FilterChip(
+                      label: Text(entry.key),
+                      selected: _selectedStatus == status,
+                      onSelected: (_) {
+                        setState(() {
+                          _selectedStatus = status;
+                        });
+                      },
+                    );
+                  }).toList(),
                 ),
               ),
             ),
-            SliverPadding(
-              padding: EdgeInsetsGeometry.symmetric(horizontal: 10),
-              sliver: SliverList.separated(
-                itemCount: orders.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 10,),
-                itemBuilder: (context, index) {
-                  final order = orders[index];
-                  return Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () async {
-                        final result = await showModalBottomSheet<bool> (
-                          context: context, 
-                          isScrollControlled: true,
-                          useSafeArea: true,
-                          builder: (sheetContext) {
-                            return Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(order),
+            filteredOrders.isNotEmpty 
+              ? 
+                SliverPadding(
+                  padding: EdgeInsetsGeometry.symmetric(horizontal: 10),
+                  sliver: SliverList.separated(
+                    itemCount: filteredOrders.length,
+                    separatorBuilder: (context, index) => const SizedBox(height: 10,),
+                    itemBuilder: (context, index) {
+                      final order = filteredOrders[index];
+                      return Card(
+                        key: ValueKey(order.id),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () async {
+                            final result = await showModalBottomSheet<bool> (
+                              context: context, 
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              builder: (sheetContext) {
+                                return Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(order.title),
 
-                                  const SizedBox(height: 16,),
+                                      const SizedBox(height: 16,),
 
-                                  ElevatedButton(
-                                    onPressed: () {Navigator.pop(sheetContext, true);}, 
-                                    child: Text('تأیید سفارش')
+                                      ElevatedButton(
+                                        onPressed: () {Navigator.pop(sheetContext, true);}, 
+                                        child: Text('تأیید سفارش')
+                                      ),
+
+                                      const SizedBox(height: 16,),
+                                    ],
                                   ),
-
-                                  const SizedBox(height: 16,),
-                                ],
-                              ),
+                                );
+                              },
                             );
+
+                            if (!context.mounted) return;
+
+                            if (result == true) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('سفارش ${order.id} با موفقیت تأیید شد.'))
+                              );
+                            }
                           },
-                        );
-
-                        if (!context.mounted) return;
-
-                        if (result == true) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('سفارش ${index + 1} با موفقیت تأیید شد.'))
-                          );
-                        }
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Row(
-                          children: [
-                            Stack(
-                              clipBehavior: Clip.none,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
                               children: [
-                                const CircleAvatar(radius: 24, child: Icon(Icons.verified_user_outlined),),
-                                Positioned(
-                                  top: -4,
-                                  right: -4,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: Colors.lightGreen,
-                                      shape: BoxShape.circle
-                                    ),
-                                    child: const Icon(Icons.check, size: 12,),
+                                Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    const CircleAvatar(radius: 24, child: Icon(Icons.verified_user_outlined),),
+                                    Positioned(
+                                      top: -4,
+                                      right: -4,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: Colors.lightGreen,
+                                          shape: BoxShape.circle
+                                        ),
+                                        child: const Icon(Icons.check, size: 12,),
+                                      ),
+                                    )
+                                  ],
+                                ),
+                                const SizedBox(width: 5,),
+                                Expanded(
+                                  child: Text (
+                                    order.title,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                )
+                                ),
+                                const SizedBox(width: 5,),
+                                IconButton(icon: Icon(Icons.delete_outline), onPressed: () {
+                                  setState(() {
+                                    orders.removeWhere(
+                                      (item) => item.id == order.id,
+                                    );
+                                  });
+                                },)
                               ],
                             ),
-                            const SizedBox(width: 5,),
-                            Expanded(
-                              child: Text (
-                                order,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+                      );
+                    },
+                  ),
+                )
+              :
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Text('نتیجه‌ای یافت نشد...'),
+                  ),
+                ),
           ],
         ),
       ),
