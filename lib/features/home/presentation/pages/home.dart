@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:orderflow_app/features/home/models/order_item.dart';
 
 class OrderFlowHome extends StatefulWidget {
@@ -79,7 +80,7 @@ class _OrderFlowHomeState extends State<OrderFlowHome> {
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
                           onTap: () async {
-                            final result = await showModalBottomSheet<bool> (
+                            final openDetail = await showModalBottomSheet<bool> (
                               context: context, 
                               isScrollControlled: true,
                               useSafeArea: true,
@@ -94,8 +95,10 @@ class _OrderFlowHomeState extends State<OrderFlowHome> {
                                       const SizedBox(height: 16,),
 
                                       ElevatedButton(
-                                        onPressed: () {Navigator.pop(sheetContext, true);}, 
-                                        child: Text('تأیید سفارش')
+                                        onPressed: () async {
+                                          Navigator.pop(sheetContext, true);
+                                        }, 
+                                        child: Text('رفتن به جزئیات سفارش')
                                       ),
 
                                       const SizedBox(height: 16,),
@@ -104,12 +107,14 @@ class _OrderFlowHomeState extends State<OrderFlowHome> {
                                 );
                               },
                             );
+                            if (!context.mounted || openDetail != true) return;
 
+                            final confirmed = await context.push<bool>('/orders/${order.id}', extra: order);
                             if (!context.mounted) return;
 
-                            if (result == true) {
+                            if (confirmed == true) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('سفارش ${order.id} با موفقیت تأیید شد.'))
+                                SnackBar(content: Text('سفارش ${order.id} با موفقیت تأیید شد.')),
                               );
                             }
                           },

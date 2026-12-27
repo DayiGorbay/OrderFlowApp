@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:orderflow_app/features/home/presentation/pages/home.dart';
+import 'package:orderflow_app/app/router.dart';
 
 class OrderFlowApp extends StatelessWidget {
     const OrderFlowApp({super.key});
 
     @override
     Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
         title: 'OrderFlow',
         debugShowCheckedModeBanner: false,
 
@@ -25,7 +25,7 @@ class OrderFlowApp extends StatelessWidget {
             useMaterial3: true,
             colorSchemeSeed: Colors.indigo,
         ),
-        home: const OrderFlowHome(),
+        routerConfig: appRouter,
     );
   }
 }
