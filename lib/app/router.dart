@@ -16,22 +16,24 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final id = int.tryParse(state.pathParameters['id'] ?? '');
 
-        final matchingOrders = orders.where(
-          (order) => order.id == id,
-        ).toList();
+        final extraOrder = state.extra is OrderItem ? state.extra as OrderItem : null;
 
-        if (id == null || matchingOrders.isEmpty) {
+        OrderItem? order = extraOrder;
+        if (order == null && id != null) {
+          final matches = orders.where((o) => o.id == id);
+          if (matches.isNotEmpty) {
+            order = matches.first;
+          }
+        }
+
+        if (order == null) {
           return const Scaffold(
-            body: Center(
-              child: Text('سفارش پیدا نشد'),
-            ),
+            body: Center(child: Text('سفارش پیدا نشد')),
           );
         }
 
-        final order = matchingOrders.first;
-
         return OrderDetailPage(
-          orderId: id.toString(),
+          orderId: order.id.toString(),
           order: order,
         );
       },

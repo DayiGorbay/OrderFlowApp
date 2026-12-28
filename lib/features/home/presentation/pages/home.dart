@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:orderflow_app/features/home/models/order_item.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:orderflow_app/features/home/presentation/providers/orders_provider.dart';
 
-class OrderFlowHome extends StatefulWidget {
+class OrderFlowHome extends ConsumerStatefulWidget {
   const OrderFlowHome({super.key});
 
   @override 
-  State<OrderFlowHome> createState() => _OrderFlowHomeState();
+  ConsumerState<OrderFlowHome> createState() => _OrderFlowHomeState();
 }
 
-class _OrderFlowHomeState extends State<OrderFlowHome> {
+class _OrderFlowHomeState extends ConsumerState<OrderFlowHome> {
 
   OrderStatus? _selectedStatus;
 
@@ -20,18 +22,12 @@ class _OrderFlowHomeState extends State<OrderFlowHome> {
     'لغوشده': OrderStatus.cancelled,
   };
 
-  List<OrderItem> get filteredOrders {
-    if (_selectedStatus == null) {
-      return orders;
-    }
-
-    return orders
-        .where((order) => order.status == _selectedStatus)
-        .toList();
-  }
-
   @override
   Widget build(BuildContext context) {
+    final allOrders = ref.watch(ordersProvider);
+    final filteredOrders = _selectedStatus == null
+        ? allOrders
+        : allOrders.where((o) => o.status == _selectedStatus).toList();
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: () async {
@@ -132,7 +128,7 @@ class _OrderFlowHomeState extends State<OrderFlowHome> {
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: Colors.lightGreen,
+                                          color: order.status == OrderStatus.completed ? Colors.lightGreen : (order.status == OrderStatus.cancelled ? Colors.redAccent : Colors.orange),
                                           shape: BoxShape.circle
                                         ),
                                         child: const Icon(Icons.check, size: 12,),
@@ -149,11 +145,7 @@ class _OrderFlowHomeState extends State<OrderFlowHome> {
                                 ),
                                 const SizedBox(width: 5,),
                                 IconButton(icon: Icon(Icons.delete_outline), onPressed: () {
-                                  setState(() {
-                                    orders.removeWhere(
-                                      (item) => item.id == order.id,
-                                    );
-                                  });
+                                  ref.read(ordersProvider.notifier).deleteOrder(order.id);
                                 },)
                               ],
                             ),

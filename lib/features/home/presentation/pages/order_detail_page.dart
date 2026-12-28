@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:orderflow_app/features/home/models/order_item.dart';
+import 'package:orderflow_app/features/home/presentation/providers/orders_provider.dart';
 
-class OrderDetailPage extends StatefulWidget{
+class OrderDetailPage extends ConsumerStatefulWidget {
   const OrderDetailPage ({
     super.key,
     required this.orderId,
@@ -13,10 +15,10 @@ class OrderDetailPage extends StatefulWidget{
   final OrderItem order;
 
   @override
-  State<OrderDetailPage> createState () => _OrderDetailPageState();
+  ConsumerState<OrderDetailPage> createState () => _OrderDetailPageState();
 }
 
-class _OrderDetailPageState extends State<OrderDetailPage> {
+class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,6 +56,7 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () {
+                ref.read(ordersProvider.notifier).markCompleted(widget.order.id);
                 context.pop(true);
               }, 
               child: Text('تأیید و بازگشت')

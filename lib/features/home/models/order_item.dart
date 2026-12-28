@@ -9,6 +9,15 @@ class OrderItem {
     required this.amount,
   });
 
+  OrderItem copyWith({OrderStatus? status, String? title, int? amount}) {
+    return OrderItem(
+      id: id,
+      title: title ?? this.title,
+      status: status ?? this.status,
+      amount: amount ?? this.amount,
+    );
+  }
+
   final int id;
   final String title;
   final OrderStatus status;
