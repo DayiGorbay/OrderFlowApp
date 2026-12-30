@@ -17,6 +17,19 @@ class OrderNotifier extends Notifier<List<OrderItem>> {
         status:OrderStatus.completed) : o
     ).toList();
   }
+
+  void orderCreate ({required String title, required int amount}) {
+    int nextId = 1;
+    for (final order in state) {
+      if (order.id >= nextId) {
+        nextId = order.id + 1;
+      }
+    }
+
+    final newOrder = OrderItem(id: nextId, title: title, status: OrderStatus.pending, amount: amount);
+
+    state = [...state, newOrder];
+  }
 }
 
 final ordersProvider = NotifierProvider<OrderNotifier, List<OrderItem>>(
